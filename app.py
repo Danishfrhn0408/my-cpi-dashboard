@@ -25,3 +25,15 @@ for c, (s, v) in zip(cols, latest.items()):
 
 st.plotly_chart(px.line(f, x="date", y="index", color="state", title="Trend CPI"), use_container_width=True)
 st.plotly_chart(px.bar(latest.reset_index(), x="state", y="index", title="CPI terkini"), use_container_width=True)
+st.subheader("Inflasi tahunan (YoY) ikut negeri")
+con = duckdb.connect("cpi.duckdb", read_only=True)
+yoy = con.execute("""
+WITH m AS (SELECT MAX(date) AS d FROM cpi)
+SELECT c.state, ROUND((c."index" / p."index" - 1) * 100, 2) AS yoy_pct
+FROM cpi c CROSS JOIN m
+JOIN cpi p ON p.state = c.state AND p.division = c.division AND p.date = m.d - INTERVAL 12 MONTH
+WHERE c.date = m.d AND c.division = ?
+ORDER BY yoy_pct DESC
+""", [div]).df()
+st.plotly_chart(px.bar(yoy, x="state", y="yoy_pct", title="Kenaikan CPI 12 bulan terakhir (%)"), use_container_width=True)
+st.dataframe(yoy)

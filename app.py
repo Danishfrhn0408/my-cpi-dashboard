@@ -1,6 +1,10 @@
 import duckdb
 import plotly.express as px
 import streamlit as st
+import os
+if not os.path.exists("cpi.duckdb"):
+    import etl
+    etl.load(etl.transform(etl.extract()))
 
 st.set_page_config(page_title="Malaysia CPI Dashboard", layout="wide")
 st.title("Malaysia CPI Dashboard (OpenDOSM)")

@@ -14,8 +14,9 @@ df = load()
 all_states = sorted(df.state.unique())
 states = st.sidebar.multiselect("Negeri", all_states, default=all_states[:3])
 div = st.sidebar.selectbox("Kumpulan (division)", sorted(df.division.unique()))
-d0, d1 = st.sidebar.date_input("Tarikh", (df.date.min(), df.date.max()))
-f = df[df.state.isin(states) & (df.division == div) & df.date.between(str(d0), str(d1))]
+mn, mx = df.date.min().date(), df.date.max().date()
+rng = st.sidebar.date_input("Tarikh", (mn, mx), min_value=mn, max_value=mx)
+d0, d1 = rng if len(rng) == 2 else (mn, mx)f = df[df.state.isin(states) & (df.division == div) & df.date.between(str(d0), str(d1))]
 
 latest = f[f.date == f.date.max()].groupby("state")["index"].mean()
 cols = st.columns(max(len(latest), 1))

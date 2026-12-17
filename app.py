@@ -4,7 +4,7 @@ import streamlit as st
 import os
 if not os.path.exists("cpi.duckdb"):
     import etl
-    etl.load(etl.transform(etl.extract()))
+    etl.load(etl.transform(etl.extract()), etl.extract_lookup())
 
 st.set_page_config(page_title="Malaysia CPI Dashboard", layout="wide")
 st.title("Malaysia CPI Dashboard (OpenDOSM)")
@@ -20,8 +20,8 @@ states = st.sidebar.multiselect("Negeri", all_states, default=all_states[:3])
 div = st.sidebar.selectbox("Kumpulan (division)", sorted(df.division.unique()))
 mn, mx = df.date.min().date(), df.date.max().date()
 rng = st.sidebar.date_input("Tarikh", (mn, mx), min_value=mn, max_value=mx)
-d0, d1 = rng if len(rng) == 2 else (mn, mx)f = df[df.state.isin(states) & (df.division == div) & df.date.between(str(d0), str(d1))]
-
+d0, d1 = rng if len(rng) == 2 else (mn, mx)
+f = df[df.state.isin(states) & (df.division == div) & df.date.between(str(d0), str(d1))]
 latest = f[f.date == f.date.max()].groupby("state")["index"].mean()
 cols = st.columns(max(len(latest), 1))
 for c, (s, v) in zip(cols, latest.items()):

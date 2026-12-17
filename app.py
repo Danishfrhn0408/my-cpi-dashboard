@@ -12,12 +12,18 @@ st.title("Malaysia CPI Dashboard (OpenDOSM)")
 @st.cache_data
 def load():
     con = duckdb.connect("cpi.duckdb", read_only=True)
-    return con.execute("SELECT * FROM cpi").df()
+    return con.execute("""
+        SELECT c.*, COALESCE(m.desc_bm, c.division) AS nama_division
+        FROM cpi c
+        LEFT JOIN mcoicop m
+          ON c.division = m.division AND m.digits <= 2
+    """).df()
 
 df = load()
 all_states = sorted(df.state.unique())
 states = st.sidebar.multiselect("Negeri", all_states, default=all_states[:3])
-div = st.sidebar.selectbox("Kumpulan (division)", sorted(df.division.unique()))
+nama = dict(zip(df.division, df.nama_division))
+div = st.sidebar.selectbox("Kumpulan (division)", sorted(df.division.unique()), format_func=lambda k: nama[k])
 mn, mx = df.date.min().date(), df.date.max().date()
 rng = st.sidebar.date_input("Tarikh", (mn, mx), min_value=mn, max_value=mx)
 d0, d1 = rng if len(rng) == 2 else (mn, mx)

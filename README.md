@@ -6,7 +6,7 @@ Dashboard interaktif untuk lihat Indeks Harga Pengguna (CPI) ikut negeri dan kum
 
 
 
-\*\*Demo:\*\* \[letak link Streamlit nanti]
+Live demo:https://my-cpi-dashboard-vha8vrhypbqtezkusdyoek.streamlit.app/
 
 
 

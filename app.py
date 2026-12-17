@@ -1,13 +1,18 @@
+import os
 import duckdb
 import plotly.express as px
 import streamlit as st
-import os
-if not os.path.exists("cpi.duckdb"):
-    import etl
-    etl.load(etl.transform(etl.extract()), etl.extract_lookup())
 
 st.set_page_config(page_title="Malaysia CPI Dashboard", layout="wide")
 st.title("Malaysia CPI Dashboard (OpenDOSM)")
+
+if not os.path.exists("cpi.duckdb"):
+    try:
+        import etl
+        etl.load(etl.transform(etl.extract()), etl.extract_lookup())
+    except Exception as e:
+        st.error(f"Data DOSM tak dapat dimuat sekarang. Sila cuba lagi sebentar. ({e})")
+        st.stop()
 
 @st.cache_data
 def load():

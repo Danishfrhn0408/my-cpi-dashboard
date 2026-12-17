@@ -6,13 +6,13 @@ Dashboard interaktif untuk lihat Indeks Harga Pengguna (CPI) ikut negeri dan kum
 
 
 
-\*\*Demo:\*\* \[letak link Streamlit nanti]
+**Live demo:** https://my-cpi-dashboard-vha8vrhypbqtezkusdyoek.streamlit.app/
 
 
 
-!\[Dashboard](screenshots/dashboard1.png)
+![Dashboard](screenshots/dashboard1.png)
 
-!\[YoY](screenshots/dashboard2.png)
+![YoY](screenshots/dashboard2.png)
 
 
 
@@ -40,9 +40,9 @@ CPI bulanan 16 negeri x 14 kumpulan, 2010 hingga 2026. Sumber: OpenDOSM (data.go
 
 \## Apa yang saya belajar
 
-1\. \[cth: ETL ringkas: API ke pandas ke DuckDB]
+1\. [cth: ETL ringkas: API ke pandas ke DuckDB]
 
-2\. \[cth: guna SQL window/join untuk kira inflasi YoY]
+2\. [cth: guna SQL window/join untuk kira inflasi YoY]
 
-3\. \[cth: deploy Streamlit dan elak commit fail data besar]
+3\. [cth: deploy Streamlit dan elak commit fail data besar]
 

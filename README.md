@@ -1,4 +1,4 @@
-\# Malaysia CPI Dashboard
+# Malaysia Inflation Tracker
 
 
 

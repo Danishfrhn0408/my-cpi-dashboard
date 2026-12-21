@@ -1,7 +1,17 @@
+import os
+from datetime import datetime, timedelta, timezone
+
 import duckdb
-from fastapi import FastAPI, HTTPException
+import jwt
+from fastapi import Depends, FastAPI, HTTPException
+from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 
 app = FastAPI(title="Malaysia CPI API")
+
+SECRET_KEY = os.environ.get("JWT_SECRET", "dev-secret-tukar-dalam-production")
+ALGO = "HS256"
+USERS = {"danish": "rahsia123"}  # demo sahaja: projek sebenar guna database + password di-hash
+oauth2 = OAuth2PasswordBearer(tokenUrl="login")
 
 def query(sql, params=None):
     con = duckdb.connect("cpi.duckdb", read_only=True)
@@ -27,3 +37,22 @@ def cpi_state(state: str, division: str = "overall", limit: int = 12):
         [state, division, limit],
     )
     return [{"date": str(d), "index": i} for d, i in rows]
+
+@app.post("/login")
+def login(form: OAuth2PasswordRequestForm = Depends()):
+    if USERS.get(form.username) != form.password:
+        raise HTTPException(status_code=401, detail="Username atau password salah")
+    exp = datetime.now(timezone.utc) + timedelta(minutes=30)
+    token = jwt.encode({"sub": form.username, "exp": exp}, SECRET_KEY, algorithm=ALGO)
+    return {"access_token": token, "token_type": "bearer"}
+
+def current_user(token: str = Depends(oauth2)):
+    try:
+        data = jwt.decode(token, SECRET_KEY, algorithms=[ALGO])
+    except jwt.PyJWTError:
+        raise HTTPException(status_code=401, detail="Token tak sah atau dah luput")
+    return data["sub"]
+
+@app.get("/secret")
+def secret(user: str = Depends(current_user)):
+    return {"mesej": f"Hai {user}, kau dah log masuk!"}

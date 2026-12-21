@@ -6,3 +6,5 @@ requests
 pyarrow
 fastapi
 uvicorn
+pyjwt
+python-multipart

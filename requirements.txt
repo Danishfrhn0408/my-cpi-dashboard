@@ -3,5 +3,6 @@ duckdb
 pandas
 plotly
 requests
-pyarrowfastapi
+pyarrow
+fastapi
 uvicorn

@@ -2,3 +2,5 @@ cpi.duckdb
 .git
 __pycache__
 *.pyc
+
+.venv

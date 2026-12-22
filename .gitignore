@@ -1,2 +1,4 @@
 cpi.duckdb
 __pycache__/
+
+.venv/

@@ -1,0 +1,7 @@
+cpi:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ../cpi.duckdb
+      threads: 1

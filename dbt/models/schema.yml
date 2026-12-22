@@ -1,0 +1,12 @@
+version: 2
+models:
+  - name: stg_cpi
+    columns:
+      - name: date
+        data_tests: [not_null]
+      - name: state
+        data_tests: [not_null]
+      - name: nama_division
+        data_tests: [not_null]
+      - name: idx
+        data_tests: [not_null]

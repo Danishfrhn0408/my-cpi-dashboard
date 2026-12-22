@@ -1,0 +1,7 @@
+name: cpi
+version: "1.0.0"
+profile: cpi
+model-paths: ["models"]
+models:
+  cpi:
+    +materialized: view

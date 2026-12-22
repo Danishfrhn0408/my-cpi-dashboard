@@ -9,3 +9,4 @@ uvicorn
 pyjwt
 python-multipart
 prefect
+dbt-duckdb

@@ -2,16 +2,11 @@ import boto3
 from botocore.config import Config
 from botocore.exceptions import ClientError
 
-ENDPOINT = "http://localhost:4566"   # Floci. Buang baris endpoint_url untuk AWS sebenar.
 BUCKET = "cpi-data"
 REGION = "ap-southeast-1"            # Singapura, region AWS terdekat dengan Malaysia
 
 s3 = boto3.client(
     "s3",
-    endpoint_url=ENDPOINT,
-    aws_access_key_id="test",
-    aws_secret_access_key="test",
-    region_name=REGION,
     config=Config(s3={"addressing_style": "path"}),
 )
 

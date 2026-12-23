@@ -10,3 +10,4 @@ pyjwt
 python-multipart
 prefect
 dbt-duckdb
+boto3

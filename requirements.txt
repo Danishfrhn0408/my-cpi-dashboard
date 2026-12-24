@@ -11,3 +11,4 @@ python-multipart
 prefect
 dbt-duckdb
 boto3
+azure-storage-blob

@@ -13,3 +13,4 @@ dbt-duckdb
 boto3
 azure-storage-blob
 google-cloud-storage
+scikit-learn

@@ -56,3 +56,33 @@ def current_user(token: str = Depends(oauth2)):
 @app.get("/secret")
 def secret(user: str = Depends(current_user)):
     return {"mesej": f"Hai {user}, kau dah log masuk!"}
+
+# --- ML: ramalan bulan depan ---
+import joblib
+import pandas as pd
+
+MODEL_PATH = "ml/model.joblib"
+
+@app.get("/predict/{state}")
+def predict(state: str):
+    if state not in states():
+        raise HTTPException(status_code=404, detail=f"Negeri '{state}' tak dijumpai. Guna /states untuk senarai.")
+    if not os.path.exists(MODEL_PATH):
+        raise HTTPException(status_code=503, detail="Model belum dilatih. Jalankan: python ml/train.py")
+    model = joblib.load(MODEL_PATH)
+    rows = query(
+        "SELECT CAST(date AS DATE), \"index\" FROM cpi "
+        "WHERE state = ? AND division = 'overall' ORDER BY date",
+        [state],
+    )
+    v = [r[1] for r in rows]
+    X = pd.DataFrame([{"lag1": v[-1], "lag2": v[-2], "lag3": v[-3], "lag12": v[-12]}])
+    bulan_terkini = pd.Timestamp(rows[-1][0])
+    return {
+        "state": state,
+        "bulan_terkini": str(bulan_terkini.date()),
+        "index_terkini": v[-1],
+        "bulan_ramalan": str((bulan_terkini + pd.offsets.MonthBegin(1)).date()),
+        "ramalan": round(float(model.predict(X)[0]), 1),
+        "model": "LinearRegression (lag 1, 2, 3, 12 bulan)",
+    }

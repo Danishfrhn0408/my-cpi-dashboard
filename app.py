@@ -71,3 +71,26 @@ ORDER BY yoy_pct DESC
 """, [div])
 st.plotly_chart(px.bar(yoy, x="state", y="yoy_pct", title="Kenaikan CPI 12 bulan terakhir (%)"), width="stretch")
 st.dataframe(yoy)
+
+# --- ML: sebenar vs ramalan ---
+from sklearn.linear_model import LinearRegression
+
+st.subheader("Ramalan ML: sebenar vs ramalan (CPI overall)")
+FEATURES = ["lag1", "lag2", "lag3", "lag12"]
+ov = df[df.division == "overall"][["date", "state", "index"]].sort_values(["state", "date"]).copy()
+for n in [1, 2, 3, 12]:
+    ov[f"lag{n}"] = ov.groupby("state")["index"].shift(n)
+ov = ov.dropna()
+latih = ov[ov.date < "2025-01-01"]
+model = LinearRegression().fit(latih[FEATURES], latih["index"])
+ov["ramalan"] = model.predict(ov[FEATURES])
+uji = ov[ov.state.isin(states) & (ov.date >= "2025-01-01")]
+panjang = uji.melt(id_vars=["date", "state"], value_vars=["index", "ramalan"], var_name="jenis", value_name="nilai")
+st.plotly_chart(
+    px.line(panjang, x="date", y="nilai", color="state", line_dash="jenis",
+            title="Garis penuh = sebenar, garis putus = ramalan model"),
+    width="stretch",
+)
+mae = (uji["index"] - uji["ramalan"]).abs().mean()
+st.caption(f"Model dilatih atas data 2010-2024 sahaja, kemudian diuji atas 2025-2026. "
+           f"MAE untuk negeri dipilih: {mae:.2f} mata index.")
